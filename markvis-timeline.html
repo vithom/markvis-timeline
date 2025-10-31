@@ -766,6 +766,100 @@
                 }
             }
 
+            parseLine(line) {
+                // TODO: use regexp ?
+                // const re = new RegExp(/\#{1}\s*(.+);\s*(.+)/g)
+                // const matches = re.exec(line)
+                // console.debug(matches)
+
+                if (line.startsWith(Markvis.SYNTAX.CHAR_COMMENT)) {
+                    console.log("comment found:", line.substr(2))
+                    return
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP)) {
+                    this.groups.add(line.substr(3).trim(), 2)
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP)) {
+                    this.groups.add(line.substr(2).trim(), 1)
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP))
+                {
+                    this.groups.add(line.substr(1).trim(), 0)
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_SUBGROUP))
+                {
+                    this.currentSubgroupId = line.substr(1).trim()
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_SUBGROUP_END))
+                {
+                    // let currentGroupId = mks.currentGroupId
+                    this.groups.dataset.get(this.currentGroupId).subgroupStack = true
+                    this.currentSubgroupId = null
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_POINT))
+                {
+                    this.addItem("point", line.substr(1).trim())
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_ICONS))
+                {
+                    const matches = new RegExp(/\*(?:(\w+):)?([\w-]+) (.*)/).exec(line)
+
+                    if (matches) {
+                        const prefix = matches[1]
+                        const icon = matches[2]
+                        const rest = matches[3]
+
+                        const provider = ((p) => {
+                            switch (p) {
+                                case "m":
+                                    return Markvis.SYNTAX.PREFIX_MATERIAL_SYMBOLS
+                                case "b":
+                                    return Markvis.SYNTAX.PREFIX_BOOTSTRAP_ICONS
+                                default:
+                                    return Markvis.SYNTAX.PREFIX_MATERIAL_SYMBOLS // default provider
+                            }
+                        })(prefix)
+                        
+                        const className = [`vis-icon-${provider}-${icon}`]
+
+                        this.usedIcons[provider].add(icon)
+
+                        this.addItem("point", rest, className)
+                    }
+                    else {
+                        console.warn("No regexp match for icon:", line)
+                    }
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_BOX))
+                {
+                    this.addItem("box", line.substr(1).trim())
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_BACKGROUND))
+                {
+                    this.addItem("background", line.substr(1).trim())
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_RANGE))
+                {
+                    this.addItem("range", line.substr(1).trim())
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_RECURSIVE)) {
+                    
+                    this.addRecursiveItems(line.substr(1).trim())
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_RAW_ITEM)) {
+                    item = JSON.parse(line.substr(1))
+                    
+                    if( ! item.hasOwnProperty("group")) { item['group'] = this.currentGroupId }
+                    
+                    this.items.add(item)
+                }
+                else {
+                    //TODO: afficher les erreurs
+                    // ici lignes non traitées
+                    console.warn('Line not interpreted', line)
+                }
+            }
+
             parseContent(content) {
                 const matches = content.matchAll(/\[i:(?:(\w+):)?([a-z-_]+)(:\d{2})?\]/g)
 
@@ -982,101 +1076,6 @@
 
         $("#weekscale_label").onclick = function(e) {e.stopPropagation()}
 
-        function analyze(line) { //TODO : a mettre dans la classe Markvis
-            // TODO: use regexp ?
-            const re = new RegExp(/\#{1}\s*(.+);\s*(.+)/g)
-
-            const matches = re.exec(line)
-            console.debug(matches)
-
-            if (line.startsWith(Markvis.SYNTAX.CHAR_COMMENT)) {
-                console.log("comment found:", line.substr(2))
-                return
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP)) {
-                mks.groups.add(line.substr(3).trim(), 2)
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP)) {
-                mks.groups.add(line.substr(2).trim(), 1)
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP))
-            {
-                mks.groups.add(line.substr(1).trim(), 0)
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_SUBGROUP))
-            {
-                mks.currentSubgroupId = line.substr(1).trim()
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_SUBGROUP_END))
-            {
-                let currentGroupId = mks.currentGroupId
-                mks.groups.dataset.get(currentGroupId).subgroupStack = true
-                mks.currentSubgroupId = null
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_POINT))
-            {
-                mks.addItem("point", line.substr(1).trim())
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_ICONS))
-            {
-                const matches = new RegExp(/\*(?:(\w+):)?([\w-]+) (.*)/).exec(line)
-
-                if (matches) {
-                    const prefix = matches[1]
-                    const icon = matches[2]
-                    const rest = matches[3]
-
-                    const provider = ((p) => {
-                        switch (p) {
-                            case "m":
-                                return Markvis.SYNTAX.PREFIX_MATERIAL_SYMBOLS
-                            case "b":
-                                return Markvis.SYNTAX.PREFIX_BOOTSTRAP_ICONS
-                            default:
-                                return Markvis.SYNTAX.PREFIX_MATERIAL_SYMBOLS // default provider
-                        }
-                    })(prefix)
-                    
-                    const className = [`vis-icon-${provider}-${icon}`]
-
-                    mks.usedIcons[provider].add(icon)
-
-                    mks.addItem("point", rest, className)
-                }
-                else {
-                    console.warn("No regexp match for icon:", line)
-                }
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_BOX))
-            {
-                mks.addItem("box", line.substr(1).trim())
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_BACKGROUND))
-            {
-                mks.addItem("background", line.substr(1).trim())
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_RANGE))
-            {
-                mks.addItem("range", line.substr(1).trim())
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_RECURSIVE)) {
-                
-                mks.addRecursiveItems(line.substr(1).trim())
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_RAW_ITEM)) {
-                item = JSON.parse(line.substr(1))
-                
-                if(!item.hasOwnProperty("group")) { item['group'] = mks.currentGroupId }
-                
-                mks.items.add(item)
-            }
-            else {
-                //TODO: afficher les erreurs
-                // ici lignes non traitées
-                console.warn('Line not interpreted', line)
-            }
-        }
-
         document.getElementById('btn-update').onclick = function() {
             mks.clear()
 
@@ -1084,7 +1083,7 @@
 
             for (line of md_content.trim().split("\n")) {
                 if (line.length > 0) {
-                    analyze(line.trim())
+                    mks.parseLine(line.trim())
                 }
             }
             
