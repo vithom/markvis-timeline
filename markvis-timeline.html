@@ -109,6 +109,11 @@
             -moz-border-radius: 6px 0 6px 6px;
             border-radius: 6px 0 6px 6px;
         }
+
+        .badge-color {
+            width: 24px;
+            border-radius: 50%;
+        }
     </style>
     <style title="custom-vis-styles"></style>
 </head>
@@ -226,8 +231,8 @@
                     <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         Colors
                     </button>
-                    <div class="dropdown-menu">
-                        <div class="d-flex">
+                    <div class="dropdown-menu" id="dropdown-colors"></div>
+                        <!-- <div class="d-flex">
                             <div class="list-group list-group-flush text-nowrap">
                                 <button class="list-group-item list-group-item-action" disabled>Red colors</button>
                                 <button class="list-group-item list-group-item-action" style="background-color: lightsalmon;">lightsalmon</button>
@@ -250,7 +255,7 @@
                                 <button class="list-group-item list-group-item-action" style="background-color: mediumvioletred;">mediumvioletred</button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- <ul class="dropdown-menu">
                         <li class="dropdown-item">
                             Red colors:
@@ -970,6 +975,8 @@
 
         const $ = (sel) => document.querySelector(sel) // jQuery emulation
 
+        $("body").onload = () => populateColorHelper()
+
         $("#weekscale_label").onclick = function(e) {e.stopPropagation()}
 
         function analyze(line) { //TODO : a mettre dans la classe Markvis
@@ -1134,6 +1141,46 @@
                 textarea.setAttribute("wrap", 'soft')
             } else {
                 textarea.setAttribute("wrap", 'off')
+            }
+        }
+
+        function populateColorHelper() {
+            console.log("populateColorHelper called")
+            
+            const dropdownMenu = $("#dropdown-colors")
+
+            const colorTable = {
+                pink: ["pink","lightpink","hotpink","deeppink","palevioletred","mediumvioletred"],
+                red: ["red","salmon","darksalmon", "lightcoral", "indianred"],
+                yellow: ['yellow', 'gold', 'darkkhaki', 'khaki', 'palegoldenrod', 'peachpuff', 'moccasin', 'papayawhip', 'lightgoldenrodyellow', 'lemonchiffon', 'lightyellow'],
+                orange: ['orange', 'darkorange', 'coral', 'tomato', 'orangered'],
+                magenta: ['magenta'],
+                purple: ['purple'],
+                green : ['green'],
+                cyan : ['cyan'],
+                blue: ['blue'],
+                brown: ['brown'],
+                grey: ['grey']
+            }
+
+            for (const category in colorTable) {
+                const line = document.createElement('div')
+                line.setAttribute("class", "d-flex text-nowrap p-2 gap-1")
+                // line.appendChild(document.createTextNode(category + " colors: "))
+                const heading = line.appendChild(document.createElement("span"))
+                heading.setAttribute("class", "me-auto")
+                heading.innerText = category + " colors: "
+
+                
+                for (const color of colorTable[category]) {
+                    const badge = line.appendChild(document.createElement("span"))
+                    badge.setAttribute("class", "badge-color")
+                    badge.setAttribute("title", color)
+                    badge.setAttribute("style", `background-color:${color}`)
+                    badge.addEventListener('click', ()=>navigator.clipboard.writeText("|"+color))
+                }
+                
+                dropdownMenu.appendChild(line)
             }
         }
 
