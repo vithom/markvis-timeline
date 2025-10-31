@@ -1032,6 +1032,7 @@
         // [ ] Add a header section (syntax: ---) => to set some options (custom colors, css, etc.)
         //   or some default config options ?
         // [ ] improve the drag and drop resize (handle on all the right edge, instead of just at the bottom)
+        // [ ] Syntax to have an item with collaspable content (using <details></details>)
         
         // Timeline
         // + Tooptip for group button (only display this line) ?
@@ -1153,17 +1154,127 @@
             const dropdownMenu = $("#dropdown-colors")
 
             const colorTable = {
-                pink: ["pink","lightpink","hotpink","deeppink","palevioletred","mediumvioletred"],
-                red: ["red","salmon","darksalmon", "lightcoral", "indianred"],
-                yellow: ['yellow', 'gold', 'darkkhaki', 'khaki', 'palegoldenrod', 'peachpuff', 'moccasin', 'papayawhip', 'lightgoldenrodyellow', 'lemonchiffon', 'lightyellow'],
-                orange: ['orange', 'darkorange', 'coral', 'tomato', 'orangered'],
-                magenta: ['magenta'],
-                purple: ['purple'],
-                green : ['green'],
-                cyan : ['cyan'],
-                blue: ['blue'],
-                brown: ['brown'],
-                grey: ['grey']
+                red: [
+                    'red',
+                    'darkred',
+                    'firebrick',
+                    'indianred',
+                    'crimson',
+                    'salmon',
+                    'darksalmon',
+                    'tomato',
+                    'coral',
+                    'orangered',
+                    'lightcoral',
+                ],
+                pink: [
+                    'pink',
+                    'lightpink',
+                    'hotpink',
+                    'deeppink',
+                    'palevioletred',
+                    'mediumvioletred',
+                    'lightcoral',
+                    'mistyrose',
+                    'lavenderblush',
+                ],
+                orange: [
+                    'orange',
+                    'darkorange',
+                    'sandybrown',
+                    'peachpuff',
+                    'bisque',
+                    'papayawhip',
+                    'moccasin',
+                    'blanchedalmond',
+                ],
+                yellow: [
+                    'yellow',
+                    'gold',
+                    'darkkhaki',
+                    'khaki',
+                    'palegoldenrod',
+                    'lemonchiffon',
+                    'lightgoldenrodyellow',
+                    'cornsilk',
+                    'lightyellow',
+                ],
+                magenta: [
+                    'magenta'
+                ],
+                purple: [
+                    'purple',
+                    'mediumpurple',
+                    'blueviolet',
+                    'darkviolet',
+                    'orchid',
+                    'thistle',
+                    'violet',
+                    'plum',
+                    'rebeccapurple',
+                    'indigo',
+                ],
+                green: [
+                    'green',
+                    'lime',
+                    'forestgreen',
+                    'seagreen',
+                    'mediumseagreen',
+                    'lightgreen',
+                    'palegreen',
+                    'springgreen',
+                    'lawngreen',
+                    'olive',
+                ],
+                cyan: [
+                    'cyan',
+                    'aqua',
+                    'turquoise',
+                    'mediumturquoise',
+                    'darkturquoise',
+                    'paleturquoise',
+                    'lightcyan',
+                ],
+                blue: [
+                    'blue',
+                    'lightblue',
+                    'skyblue',
+                    'dodgerblue',
+                    'steelblue',
+                    'midnightblue',
+                    'cornflowerblue',
+                    'royalblue',
+                    'navy',
+                    'slateblue',
+                ],
+                brown: [
+                    'brown',
+                    'saddlebrown',
+                    'sienna',
+                    'peru',
+                    'chocolate',
+                    'rosybrown',
+                    'burlywood',
+                    'tan',
+                ],
+                beige: [
+                    'beige',
+                    'wheat',
+                    'cornsilk',
+                    'blanchedalmond',
+                ],
+                grey: [
+                    'black',
+                    'darkslategrey',
+                    'dimgrey',
+                    'slategrey',
+                    'lightslategrey',
+                    'grey',
+                    'darkgrey',
+                    'silver',
+                    'lightgrey',
+                    'gainsboro',
+                ]
             }
 
             for (const category in colorTable) {
