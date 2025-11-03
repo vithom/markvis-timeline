@@ -718,9 +718,9 @@
             addItem(type, line, classNames = []) {
                 let item =  this.createItem(type)
 
-                line = this.parseColor(line, item, classNames)
+                const [rest] = this.parseColor(line, classNames)
 
-                const parts = line.split(';')
+                const parts = rest.split(';')
 
                 item.content = this.parseContent(parts[0].trim())
 
@@ -737,11 +737,10 @@
             }
 
             addRecursiveItems(line) {
-                const parts = line.split(Markvis.SYNTAX.CHAR_SEPARATOR_COLOR)
+                const [parts, color] = this.parseColor(line, [])
                 
-                let color = parts[1] ? parts[1].trim() : this.currentGroupColor
-                
-                let rest = parts[0].split(";")
+                const rest = parts.split(";")
+
                 const duration = this.extractDuration(rest[2])
 
                 let [start, end] = this.extractDate(rest[1])
@@ -879,7 +878,7 @@
                 return content
             }
 
-            parseColor(line, item, classNames) {
+            parseColor(line, classNames) {
                 // parse color at the end of the line after a |
                 // color can be a HTML color name or a hex value (#RRGGBB)
                 const parts = line.split(Markvis.SYNTAX.CHAR_SEPARATOR_COLOR)
@@ -894,14 +893,12 @@
                         // future improvement
                     }
 
-                    // item.className = Markvis.SYNTAX.PREFIX_CSS_COLOR_CLASS + color
-
                     classNames.push(Markvis.SYNTAX.PREFIX_CSS_COLOR_CLASS + color)
                     
                     this.usedColors.add(color)
                 }
 
-                return parts[0] // rest of the line
+                return [parts[0], color]  // rest of the line, color
             }
 
             //TODO: make static ?
