@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Markvis-timeline v0.16</title>
+    <title>Markvis-timeline</title>
     
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,7 +28,7 @@
     <style type="text/css">
         :root {
             --color-ratio: 30;
-            --alpha-ratio: 0.5
+            --alpha-ratio: 0.5;
         }
 
         #source {font-family: consolas, monospace;}
@@ -115,7 +115,7 @@
 <body>
     <nav class="navbar navbar-expand-sm sticky-top bg-body-tertiary">
         <div class="container-fluid">
-            <span class="navbar-brand mb-0 h1">Markvis Timeline</span>
+            <span class="navbar-brand mb-0 h1" id="app-name">Markvis Timeline</span>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -148,6 +148,17 @@
                                 <input class="form-check-input" type="checkbox" id="weekscale" checked />
                                 <label class="form-check-label" for="weekscale" id="weekscale_label">showWeekScale</label>
                             </div></li>
+                        </ul>
+                    </div>
+                    <div class="btn-group">
+                        <!-- <button class="btn btn-primary" type="button"><i class="bi bi-calendar4-range"></i> Auto scale</button> -->
+                        <!-- <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false"><span class="visually-hidden">Toggle Dropdown</span></button> -->
+                        <button type="button" class="btn btn-outline-primary dropdown-toggle d-flex align-items-center"  data-bs-toggle="dropdown" aria-expanded="false"><span class="material-symbols-outlined">data_table</span> Groups</button>
+                        <ul class="dropdown-menu" id="menu-groups">
+                            <li><button class="dropdown-item d-flex gap-1" type="button" id="menu_groups_fold"><span class="material-symbols-outlined">unfold_less</span>Fold all levels</button></li>
+                            <li><button class="dropdown-item d-flex gap-1" type="button" id="menu_groups_unfold"><span class="material-symbols-outlined">unfold_more</span>Unfold all levels</button></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><button class="dropdown-item d-flex gap-1" type="button" id="menu_groups_restore"><span class="material-symbols-outlined">visibility</span>Restore all visible</button></li>
                         </ul>
                     </div>
                 </div>
@@ -322,21 +333,10 @@
                         <input class="form-check-input" type="checkbox" id="stackSubgroups" checked />
                         <label class="form-check-label" for="stackSubgroups">stackSubgroups</label>
                     </div>
-                </div>
-            </div>
 
-            <div class="card mb-2">
-                <div class="card-header">timeline layout</div>
-                <div class="card-body">
-                    <!-- <button id='btn_export'>Test export</button> -->
-                    <button class="form-control mb-2" id='btn_restore'>Restore all groups visibility</button>
-                    
-                    <label for="opt-timeline-groupFoldedLevel" class="form-label">Groups level folded by default: <span>0</span></label>
-                    <input type="range" class="form-range" min="0" max="3" step="1" value="0" id="opt-timeline-groupFoldedLevel">
-                    
-                    <div class="list-group list-group-horizontal">
-                        <button type="button" class="list-group-item list-group-item-action" id="opt-timeline-foldAllGroups">Fold all groups</button>
-                        <button type="button" class="list-group-item list-group-item-action" id="opt-timeline-unfoldAllGroups">Unfold all groups</button>
+                    <div class="input-group mt-2">
+                        <span class="input-group-text">Groups level folded by default</span>
+                        <input type="number" class="form-control" min="0" max="3" step="1" value="0" id="opt-timeline-groupFoldedLevel">
                     </div>
                 </div>
             </div>
@@ -470,6 +470,11 @@
     </div>
 
     <script type="text/javascript">
+
+        let version = "0.17"
+
+        document.getElementById("app-name").title = "version " + version
+        document.getElementsByTagName("title")[0].innerText = "Markvis Timeline v" + version
         
         class Markvis {
 
@@ -1272,7 +1277,7 @@
 
         // Timeline layout options
 
-        $('#btn_restore').onclick = function() {
+        $('#menu_groups_restore').onclick = function() {
             let groups = mks.groups.dataset
             
             groups.forEach(function(group) {
@@ -1285,10 +1290,10 @@
             this.previousElementSibling.firstElementChild.innerText = this.value
         }
 
-        $("#opt-timeline-foldAllGroups").onclick = function () {
+        $("#menu_groups_fold").onclick = function () {
             mks.groups.foldAll()
         }
-        $("#opt-timeline-unfoldAllGroups").onclick = function () {
+        $("#menu_groups_unfold").onclick = function () {
             mks.groups.unfoldAll()
         }
 
