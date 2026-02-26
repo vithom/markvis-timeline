@@ -1,5 +1,30 @@
 # Changelog
 
+## [Unreleased] This branch
+
+### Changed for changes in existing functionality
+### Added for new functionality
+### Removed for removed functionality
+### Fixed for bug fixes.
+
+- [x] add possibility to write a HTML color name
+- [x] automatic css rules based on colors used by elements
+- [x] Clean the stylesheet for all rules when the timeline reseted/updated
+- [x] cleaning of all old static rules in html header style tag
+
+- [ ] Add color helper (How ??)
+- [ ] impove background rules based on item type
+       - 30% opacity for background items
+       - opaque for range/box and point
+- [ ] impove the color text in the range/box by using css method contrast-color() => only for Safari : find another way
+- [ ] explore possibility to set a palette for an entire group or recursive items (alternate colors with darkerLighter() css method ?)
+- [ ] possibility to choose a 2-color palette for a group and alternate the colors for each item of the group and subgroups
+        or a x-color that repeats with a step of n items (n = number of colors in the palette) ?
+- [ ] possibility to set color for a whole subgroup
+- [ ] possibility to set a color at a certain time in the markdown editor and reset further ?
+- [ ] BUG: when a rule is set, selection is not visible : add in the rule the not .vis-selected or put in bold the selection ?
+        maybe use an API or a function to select the opposite color ?
+
 ## [0.18] - 2026-03-19
 
 _In the API plugin, add possibility to create items in different groups from the API response_
