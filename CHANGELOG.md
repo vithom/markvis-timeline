@@ -18,6 +18,7 @@
        - opaque for range/box and point
 - [ ] impove the color text in the range/box by using css method contrast-color() => only for Safari : find another way
         - function to calcultate ? https://www.codegenes.net/blog/how-to-decide-font-color-in-white-or-black-depending-on-background-color/
+        - can use a library like Color.js or color or tinycolor2 ?
 - [ ] explore possibility to set a palette for an entire group or recursive items (alternate colors with darkerLighter() css method ?)
 - [ ] possibility to choose a 2-color palette for a group and alternate the colors for each item of the group and subgroups
         or a x-color that repeats with a step of n items (n = number of colors in the palette) ?
