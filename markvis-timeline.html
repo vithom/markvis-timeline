@@ -429,8 +429,14 @@
                         <div class="row h-100">
                             <div class="col d-flex flex-column gap-3">
                                 <div>
-                                    <div class="form-text">Group where to add the items</div>
-                                    <input type="text" id="plugin-api-group-input" class="form-control">
+                                    <input type="radio" class="form-check-input" name="json-plugin-group-mode" id="json-plugin-group-mode-append" value="use" checked onchange="document.getElementById('plugin-api-groupToUse-input').disabled = !this.checked; document.getElementById('plugin-api-groupToCreate-input').disabled = this.checked;">
+                                    <label class="form-text" for="json-plugin-group-mode-append">Group where to add the items (existing)</label>
+                                    <input type="text" id="plugin-api-groupToUse-input" class="form-control">
+                                    
+                                    <input type="radio" class="form-check-input" name="json-plugin-group-mode" id="json-plugin-group-mode-create" value="create" onchange="document.getElementById('plugin-api-groupToCreate-input').disabled = !this.checked; document.getElementById('plugin-api-groupToUse-input').disabled = this.checked;">
+                                    <label class="form-text" for="json-plugin-group-mode-create">Json key containing group title (to create automatically)</label>
+                                    <input type="text" id="plugin-api-groupToCreate-input" class="form-control" disabled>
+                                    
                                     <div class="form-text">Json key for items' title</div>
                                     <input type="text" id="plugin-api-inputTitle" class="form-control">
                                     <div class="form-text">Json key for items' date</div>
@@ -471,7 +477,7 @@
 
     <script type="text/javascript">
 
-        let version = "0.17"
+        let version = "0.18"
 
         document.getElementById("app-name").title = "version " + version
         document.getElementsByTagName("title")[0].innerText = "Markvis Timeline v" + version
@@ -1310,7 +1316,7 @@
         });
 
         function checkEmptyField(field) {
-            if (!$(field).value.trim()) {
+            if (!$(field).value.trim() && $(field).disabled == false) {
                 $(field).classList.add("is-invalid")
                 return true
             } else {
@@ -1387,9 +1393,10 @@
             let isError = false
             
             isError |= checkEmptyField("#plugin-api-endpoint")
-            isError |= checkEmptyField("#plugin-api-group-input")
             isError |= checkEmptyField("#plugin-api-inputTitle")
             isError |= checkEmptyField("#plugin-api-inputDate")
+            isError |= checkEmptyField("#plugin-api-groupToUse-input")
+            isError |= checkEmptyField("#plugin-api-groupToCreate-input")
 
             if (isError) { return }
             
@@ -1405,16 +1412,39 @@
         function insert_items_from_json(json) {
             console.log("Response received from API:", json)
 
-            const group = $("#plugin-api-group-input").value.trim()
-            const content_key = $("#plugin-api-inputTitle").value.trim()
             const date_key = $("#plugin-api-inputDate").value.trim()
+            const content_key = $("#plugin-api-inputTitle").value.trim()
+
             const item_type = $("input[name='plugin-api-item-type']:checked").value
+            const group_mode = $("input[name='json-plugin-group-mode']:checked").value
+
+            const group = null
+            
+            if (group_mode == "use") {
+                group = $("#plugin-api-groupToUse-input").value.trim()
+            }
             
             json.forEach(item => {
                 const content = item[content_key]
                 const date = item[date_key]
 
-                $("#plugin-api-output").value += `inserting... ${content} at ${date}\n`
+                if (group_mode == "create") {
+                    group = item[$("#plugin-api-groupToCreate-input").value.trim()]
+
+                    if (group) {
+                        if (!mks.groups.dataset.get(group)) {
+                            mks.groups.dataset.add({content:group, id: group})
+                        }
+                    } else {
+                        console.warn("Group key not found in item:", item)
+                    }
+                } else if (group_mode == "use") {
+                    var group = $("#plugin-api-groupToUse-input").value.trim()
+                } else {
+                    var group = null
+                }
+
+                $("#plugin-api-output").value += `inserting... ${content} at ${date} in group ${group}\n`
 
                 mks.items.add({group: group, content: content, start: dt(date), type: item_type})
             })

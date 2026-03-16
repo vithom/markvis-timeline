@@ -9,7 +9,7 @@ The application is a single web page, with all the code included. By default, it
 At the top bar, you can find buttons for different functions:
 - The **Edit timeline** button opens the left drawer to edit the timeline items.
 - The **Export** button allows exporting the timeline content to a markdown file.
-- The **Zoom** and **Scale** buttons adjust the zoom level and scale settings, respectively.
+- The **Zoom**, **Scale** and **Groups** buttons adjust the zoom level, timeline scale and groups settings, respectively.
 - The **Plugins** button opens the bottom drawer with plugin tabs.
 - The **Configuration** button opens the right drawer with configuration options.
 
@@ -26,10 +26,10 @@ The <kbd>Configuration</kbd> button opens a drawer on the right side for configu
 
 In this drawer, you can configure:
 - Group stacking.
-- Default group folding.
+- Default group folding level.
 - Localization settings.
 
-You can also enable developer mode.
+You can also enable developer mode (explanations to come).
 
 ### Plugins Drawer
 The <kbd>Plugins</kbd> button opens a bottom drawer containing a list of tabs, each corresponding to a plugin. See the **Plugins** section for more details.
@@ -173,7 +173,7 @@ The json shall be an array of object with keys for item's title and date.
 ![json plugin image](/doc/plugin_json.png)
 
 You need to fill the different fields in order to have the items generated:
- * The id of the group where to generate the items. See the groups part of the documentation to see how to specify an id for a group.
+ * The id of an already existing group where to generate the items. See the groups part of the documentation to see how to specify an id for a group.
  * The key in the json content which contains the title of the items
  * The key in the json date which contains the date of the items
 
@@ -197,30 +197,12 @@ The API shall returns an json array of objects containing a key for the item's t
 ![api plugin interface](/doc/plugin_api.png)
 
 You need to fill the different fields in order to have the items generated:
- * The id of the group where to generate the items. See the groups part of the documentation to see how to specify an id for a group.
+ * The id of an already existing group where to generate the items. See the groups part of the documentation to see how to specify an id for a group.\
+ Or the second option you can select with the radio button is to rely on the API response to specify the group of the created items. In this case, the API response must contain a key for the group name, and you need to specify the key which contains the group name in the corresponding field.
  * The key in the json content which contains the title of the items
  * The key in the json date which contains the date of the items
  * The API endpoint that return the json.
 
 ## Version History
 
-<details>
-<summary>History</summary>
-
-v0.1 First usable version\
-v0.2 Added support for icons and colors\
-v0.3 Added support for subgroups\
-v0.4 Added JSON plugin\
-v0.5 Added Bootstrap Icons provider\
-v0.6 Fixes and enhancements\
-v0.7 Added the ability to resize the content drawer\
-v0.8 Added the ability to set a color for an entire group\
-v0.9 Enhanced the configuration drawer\
-v0.10 Added folded group options in configuration\
-v0.11 Added developer mode (editable items)\
-v0.12 Added API plugin\
-v0.13 Moved zoom and scale settings to the top bar\
-v0.14 Added dynamic color management and custom CSS rules for icons\
-v0.15 Improved icons management and fixed bugs
-
-</details>
+See the file [CHANGELOG.md](CHANGELOG.md) for more details about the version history and the recent changes.

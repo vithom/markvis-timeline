@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18] - 2026-03-19
+
+_In the API plugin, add possibility to create items in different groups from the API response_
+
+### Added
+- New field in API plugin to set the group of the created items based on the API response
+
 ## [0.17] - 2026-03-11
 
 _Add menu for groups in the top navbar_
