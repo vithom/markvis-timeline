@@ -109,6 +109,11 @@
             -moz-border-radius: 6px 0 6px 6px;
             border-radius: 6px 0 6px 6px;
         }
+
+        .badge-color {
+            width: 24px;
+            border-radius: 50%;
+        }
     </style>
     <style title="custom-vis-styles"></style>
 </head>
@@ -226,8 +231,8 @@
                     <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         Colors
                     </button>
-                    <div class="dropdown-menu">
-                        <div class="d-flex">
+                    <div class="dropdown-menu" id="dropdown-colors"></div>
+                        <!-- <div class="d-flex">
                             <div class="list-group list-group-flush text-nowrap">
                                 <button class="list-group-item list-group-item-action" disabled>Red colors</button>
                                 <button class="list-group-item list-group-item-action" style="background-color: lightsalmon;">lightsalmon</button>
@@ -250,7 +255,7 @@
                                 <button class="list-group-item list-group-item-action" style="background-color: mediumvioletred;">mediumvioletred</button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- <ul class="dropdown-menu">
                         <li class="dropdown-item">
                             Red colors:
@@ -477,7 +482,7 @@
 
     <script type="text/javascript">
 
-        let version = "0.18"
+        let version = "0.19"
 
         document.getElementById("app-name").title = "version " + version
         document.getElementsByTagName("title")[0].innerText = "Markvis Timeline v" + version
@@ -713,9 +718,9 @@
             addItem(type, line, classNames = []) {
                 let item =  this.createItem(type)
 
-                line = this.parseColor(line, item, classNames)
+                const [rest] = this.parseColor(line, classNames)
 
-                const parts = line.split(';')
+                const parts = rest.split(';')
 
                 item.content = this.parseContent(parts[0].trim())
 
@@ -732,11 +737,10 @@
             }
 
             addRecursiveItems(line) {
-                const parts = line.split(Markvis.SYNTAX.CHAR_SEPARATOR_COLOR)
+                const [parts, color] = this.parseColor(line, [])
                 
-                let color = parts[1] ? parts[1].trim() : this.currentGroupColor
-                
-                let rest = parts[0].split(";")
+                const rest = parts.split(";")
+
                 const duration = this.extractDuration(rest[2])
 
                 let [start, end] = this.extractDate(rest[1])
@@ -761,6 +765,100 @@
                 }
             }
 
+            parseLine(line) {
+                // TODO: use regexp ?
+                // const re = new RegExp(/\#{1}\s*(.+);\s*(.+)/g)
+                // const matches = re.exec(line)
+                // console.debug(matches)
+
+                if (line.startsWith(Markvis.SYNTAX.CHAR_COMMENT)) {
+                    console.log("comment found:", line.substr(2))
+                    return
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP)) {
+                    this.groups.add(line.substr(3).trim(), 2)
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP)) {
+                    this.groups.add(line.substr(2).trim(), 1)
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP))
+                {
+                    this.groups.add(line.substr(1).trim(), 0)
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_SUBGROUP))
+                {
+                    this.currentSubgroupId = line.substr(1).trim()
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_SUBGROUP_END))
+                {
+                    // let currentGroupId = mks.currentGroupId
+                    this.groups.dataset.get(this.currentGroupId).subgroupStack = true
+                    this.currentSubgroupId = null
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_POINT))
+                {
+                    this.addItem("point", line.substr(1).trim())
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_ICONS))
+                {
+                    const matches = new RegExp(/\*(?:(\w+):)?([\w-]+) (.*)/).exec(line)
+
+                    if (matches) {
+                        const prefix = matches[1]
+                        const icon = matches[2]
+                        const rest = matches[3]
+
+                        const provider = ((p) => {
+                            switch (p) {
+                                case "m":
+                                    return Markvis.SYNTAX.PREFIX_MATERIAL_SYMBOLS
+                                case "b":
+                                    return Markvis.SYNTAX.PREFIX_BOOTSTRAP_ICONS
+                                default:
+                                    return Markvis.SYNTAX.PREFIX_MATERIAL_SYMBOLS // default provider
+                            }
+                        })(prefix)
+                        
+                        const className = [`vis-icon-${provider}-${icon}`]
+
+                        this.usedIcons[provider].add(icon)
+
+                        this.addItem("point", rest, className)
+                    }
+                    else {
+                        console.warn("No regexp match for icon:", line)
+                    }
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_BOX))
+                {
+                    this.addItem("box", line.substr(1).trim())
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_BACKGROUND))
+                {
+                    this.addItem("background", line.substr(1).trim())
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_RANGE))
+                {
+                    this.addItem("range", line.substr(1).trim())
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_RECURSIVE)) {
+                    
+                    this.addRecursiveItems(line.substr(1).trim())
+                }
+                else if (line.startsWith(Markvis.SYNTAX.CHAR_RAW_ITEM)) {
+                    item = JSON.parse(line.substr(1))
+                    
+                    if( ! item.hasOwnProperty("group")) { item['group'] = this.currentGroupId }
+                    
+                    this.items.add(item)
+                }
+                else {
+                    //TODO: afficher les erreurs
+                    // ici lignes non traitées
+                    console.warn('Line not interpreted', line)
+                }
+            }
+
             parseContent(content) {
                 const matches = content.matchAll(/\[i:(?:(\w+):)?([a-z-_]+)(:\d{2})?\]/g)
 
@@ -780,7 +878,7 @@
                 return content
             }
 
-            parseColor(line, item, classNames) {
+            parseColor(line, classNames) {
                 // parse color at the end of the line after a |
                 // color can be a HTML color name or a hex value (#RRGGBB)
                 const parts = line.split(Markvis.SYNTAX.CHAR_SEPARATOR_COLOR)
@@ -795,14 +893,12 @@
                         // future improvement
                     }
 
-                    // item.className = Markvis.SYNTAX.PREFIX_CSS_COLOR_CLASS + color
-
                     classNames.push(Markvis.SYNTAX.PREFIX_CSS_COLOR_CLASS + color)
                     
                     this.usedColors.add(color)
                 }
 
-                return parts[0] // rest of the line
+                return [parts[0], color]  // rest of the line, color
             }
 
             //TODO: make static ?
@@ -910,14 +1006,14 @@
         //TODO:
         
         // Content drawer
-        // + maybe change the textarea to a contenteditable div like codemirror/ace/monaco
-        // + add new icon provider : material design icons + syntax to chose the provider ie. {provider-1-letter/icon}
-        // + group closed by default (syntax ?)
-        // + Add a syntax for comments on an item (tootip content)
-        // + add a syntax to avoid a line to be re-ordered ?
-        // + Add a header section (syntax: ---) => to set some options (custom colors, css, etc.)
+        // [ ] maybe change the textarea to a contenteditable div like codemirror/ace/monaco
+        // [ ] group closed by default (syntax ?)
+        // [ ] Add a syntax for comments on an item (tootip content)
+        // [ ] add a syntax to avoid a line to be re-ordered ?
+        // [ ] Add a header section (syntax: ---) => to set some options (custom colors, css, etc.)
         //   or some default config options ?
-        // improve the drag and drop resize (handle on all the right edge, instead of just at the bottom)
+        // [ ] improve the drag and drop resize (handle on all the right edge, instead of just at the bottom)
+        // [ ] Syntax to have an item with collaspable content (using <details></details>)
         
         // Timeline
         // + Tooptip for group button (only display this line) ?
@@ -929,11 +1025,11 @@
         // + Visually indicate the number of items in a group (badge on the group button) ?
         //    or a summary in the parent group ?
         
-        // + Add a subgroup with none stacked items + syntax
-        // + "Gantt" mode for a group (all lines are stacked in the defined order) + syntax
+        // [ ] Add a subgroup with none stacked items + syntax
+        // [ ] "Gantt" mode for a group (all lines are stacked in the defined order) + syntax
         
         // Range items
-        // + selector/sign to display text outside the range
+        // [ ] selector/sign to display text outside the range
 
         // Icons
         // [ ] another source of icons ?
@@ -947,112 +1043,21 @@
         // JSON/API : possibility to create the group if it is not there ?
         
         // Dev mode
-        // + add possibility to rename items
+        // [ ] add possibility to rename items
         
         // + Internal refactoring for the Markvis class
-        //   ++ integrate the timeline in the class
-        //   ++ integrate the helpers functions in the class as static members
+        //   [ ] integrate the timeline in the class
+        //   [ ] integrate the helpers functions in the class as static members
+        // [ ] try to move the Markvis class in a separate file and call it from Github directly
+        // [ ] Get rid of Bootstrap ?
 
         // [ ] to add a toast at the bottom of the screen for the notice/warnings/error after analyzing the markdown text
 
         const $ = (sel) => document.querySelector(sel) // jQuery emulation
 
+        $("body").onload = () => populateColorHelper()
+
         $("#weekscale_label").onclick = function(e) {e.stopPropagation()}
-
-        function analyze(line) { //TODO : a mettre dans la classe Markvis
-            // TODO: use regexp ?
-            const re = new RegExp(/\#{1}\s*(.+);\s*(.+)/g)
-
-            const matches = re.exec(line)
-            console.debug(matches)
-
-            if (line.startsWith(Markvis.SYNTAX.CHAR_COMMENT)) {
-                console.log("comment found:", line.substr(2))
-                return
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP)) {
-                mks.groups.add(line.substr(3).trim(), 2)
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP + Markvis.SYNTAX.CHAR_GROUP)) {
-                mks.groups.add(line.substr(2).trim(), 1)
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_GROUP))
-            {
-                mks.groups.add(line.substr(1).trim(), 0)
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_SUBGROUP))
-            {
-                mks.currentSubgroupId = line.substr(1).trim()
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_SUBGROUP_END))
-            {
-                let currentGroupId = mks.currentGroupId
-                mks.groups.dataset.get(currentGroupId).subgroupStack = true
-                mks.currentSubgroupId = null
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_POINT))
-            {
-                mks.addItem("point", line.substr(1).trim())
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_ICONS))
-            {
-                const matches = new RegExp(/\*(?:(\w+):)?([\w-]+) (.*)/).exec(line)
-
-                if (matches) {
-                    const prefix = matches[1]
-                    const icon = matches[2]
-                    const rest = matches[3]
-
-                    const provider = ((p) => {
-                        switch (p) {
-                            case "m":
-                                return Markvis.SYNTAX.PREFIX_MATERIAL_SYMBOLS
-                            case "b":
-                                return Markvis.SYNTAX.PREFIX_BOOTSTRAP_ICONS
-                            default:
-                                return Markvis.SYNTAX.PREFIX_MATERIAL_SYMBOLS // default provider
-                        }
-                    })(prefix)
-                    
-                    const className = [`vis-icon-${provider}-${icon}`]
-
-                    mks.usedIcons[provider].add(icon)
-
-                    mks.addItem("point", rest, className)
-                }
-                else {
-                    console.warn("No regexp match for icon:", line)
-                }
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_BOX))
-            {
-                mks.addItem("box", line.substr(1).trim())
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_BACKGROUND))
-            {
-                mks.addItem("background", line.substr(1).trim())
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_RANGE))
-            {
-                mks.addItem("range", line.substr(1).trim())
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_EVENT_RECURSIVE)) {
-                
-                mks.addRecursiveItems(line.substr(1).trim())
-            }
-            else if (line.startsWith(Markvis.SYNTAX.CHAR_RAW_ITEM)) {
-                item = JSON.parse(line.substr(1))
-                
-                if(!item.hasOwnProperty("group")) { item['group'] = mks.currentGroupId }
-                
-                mks.items.add(item)
-            }
-            else {
-                //TODO: afficher les erreurs
-                // ici lignes non traitées
-                console.warn('Line not interpreted', line)
-            }
-        }
 
         document.getElementById('btn-update').onclick = function() {
             mks.clear()
@@ -1061,7 +1066,7 @@
 
             for (line of md_content.trim().split("\n")) {
                 if (line.length > 0) {
-                    analyze(line.trim())
+                    mks.parseLine(line.trim())
                 }
             }
             
@@ -1121,6 +1126,156 @@
                 textarea.setAttribute("wrap", 'soft')
             } else {
                 textarea.setAttribute("wrap", 'off')
+            }
+        }
+
+        function populateColorHelper() {
+            console.log("populateColorHelper called")
+            
+            const dropdownMenu = $("#dropdown-colors")
+
+            const colorTable = {
+                red: [
+                    'red',
+                    'darkred',
+                    'firebrick',
+                    'indianred',
+                    'crimson',
+                    'salmon',
+                    'darksalmon',
+                    'tomato',
+                    'coral',
+                    'orangered',
+                    'lightcoral',
+                ],
+                pink: [
+                    'pink',
+                    'lightpink',
+                    'hotpink',
+                    'deeppink',
+                    'palevioletred',
+                    'mediumvioletred',
+                    'lightcoral',
+                    'mistyrose',
+                    'lavenderblush',
+                ],
+                orange: [
+                    'orange',
+                    'darkorange',
+                    'sandybrown',
+                    'peachpuff',
+                    'bisque',
+                    'papayawhip',
+                    'moccasin',
+                    'blanchedalmond',
+                ],
+                yellow: [
+                    'yellow',
+                    'gold',
+                    'darkkhaki',
+                    'khaki',
+                    'palegoldenrod',
+                    'lemonchiffon',
+                    'lightgoldenrodyellow',
+                    'cornsilk',
+                    'lightyellow',
+                ],
+                magenta: [
+                    'magenta'
+                ],
+                purple: [
+                    'purple',
+                    'mediumpurple',
+                    'blueviolet',
+                    'darkviolet',
+                    'orchid',
+                    'thistle',
+                    'violet',
+                    'plum',
+                    'rebeccapurple',
+                    'indigo',
+                ],
+                green: [
+                    'green',
+                    'lime',
+                    'forestgreen',
+                    'seagreen',
+                    'mediumseagreen',
+                    'lightgreen',
+                    'palegreen',
+                    'springgreen',
+                    'lawngreen',
+                    'olive',
+                ],
+                cyan: [
+                    'cyan',
+                    'aqua',
+                    'turquoise',
+                    'mediumturquoise',
+                    'darkturquoise',
+                    'paleturquoise',
+                    'lightcyan',
+                ],
+                blue: [
+                    'blue',
+                    'lightblue',
+                    'skyblue',
+                    'dodgerblue',
+                    'steelblue',
+                    'midnightblue',
+                    'cornflowerblue',
+                    'royalblue',
+                    'navy',
+                    'slateblue',
+                ],
+                brown: [
+                    'brown',
+                    'saddlebrown',
+                    'sienna',
+                    'peru',
+                    'chocolate',
+                    'rosybrown',
+                    'burlywood',
+                    'tan',
+                ],
+                beige: [
+                    'beige',
+                    'wheat',
+                    'cornsilk',
+                    'blanchedalmond',
+                ],
+                grey: [
+                    'black',
+                    'darkslategrey',
+                    'dimgrey',
+                    'slategrey',
+                    'lightslategrey',
+                    'grey',
+                    'darkgrey',
+                    'silver',
+                    'lightgrey',
+                    'gainsboro',
+                ]
+            }
+
+            for (const category in colorTable) {
+                const line = document.createElement('div')
+                line.setAttribute("class", "d-flex text-nowrap p-2 gap-1")
+                // line.appendChild(document.createTextNode(category + " colors: "))
+                const heading = line.appendChild(document.createElement("span"))
+                heading.setAttribute("class", "me-auto")
+                heading.innerText = category + " colors: "
+
+                
+                for (const color of colorTable[category]) {
+                    const badge = line.appendChild(document.createElement("span"))
+                    badge.setAttribute("class", "badge-color")
+                    badge.setAttribute("title", color)
+                    badge.setAttribute("style", `background-color:${color}`)
+                    badge.addEventListener('click', ()=>navigator.clipboard.writeText("|"+color))
+                }
+                
+                dropdownMenu.appendChild(line)
             }
         }
 

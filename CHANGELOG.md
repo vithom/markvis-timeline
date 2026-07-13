@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.19] - 2026-07-13
+
+### Changed for changes in existing functionality
+- Improve the color helper in the editor. A click on a color will copy the color name in the clipboard
+
+### Fixed for bug fixes.
+- Improve color parsing internally that fixes a bug where background items from recursives items did not have the correct color
+
 ## [0.18] - 2026-03-19
 
 _In the API plugin, add possibility to create items in different groups from the API response_
